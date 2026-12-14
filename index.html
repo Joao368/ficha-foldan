@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ficha de Foldan</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Foldan</h1>
+  <div class="acoes">
+    <button type="button" id="alternarTema">Ativar modo claro</button>
+    <label class="seletor-tema" for="paleta">Paleta
+      <select id="paleta">
+        <optgroup label="Paletas claras">
+          <option value="claro-pergaminho">Pergaminho</option>
+          <option value="claro-neve">Neve</option>
+          <option value="claro-salvia">Sálvia</option>
+        </optgroup>
+        <optgroup label="Paletas escuras">
+          <option value="escuro-floresta" selected>Floresta</option>
+          <option value="escuro-vinho">Vinho</option>
+          <option value="escuro-oceano">Oceano</option>
+        </optgroup>
+      </select>
+    </label>
+    <label class="chk"><input type="checkbox" id="criacao"> Criação (atributos até 5)</label>
+    <button type="button" id="exportar">Exportar ficha</button>
+    <button type="button" id="importar">Importar ficha</button>
+    <input type="file" id="arquivo" accept=".csv,text/csv" hidden>
+  </div>
+</header>
+<main>
+  <div class="col">
+    <section class="painel">
+      <h2>Personagem</h2>
+      <label class="campo">Nome<input data-info="nome"></label>
+      <label class="campo">Jogador<input data-info="jogador"></label>
+      <div class="dupla">
+        <label class="campo">Raça<input data-info="raca"></label>
+        <label class="campo">Casa ou guilda<input data-info="casa"></label>
+      </div>
+      <label class="campo">Nível<input type="number" min="1" max="99" data-info="nivel"></label>
+      <label class="campo">Descrição e observações<textarea data-info="descricao"></textarea></label>
+    </section>
+    <section class="painel">
+      <h2>Atributos</h2>
+      <div id="atributos"></div>
+      <p class="total">Total: <b id="totalAttr">0</b></p>
+    </section>
+    <section class="painel">
+      <h2>Recursos</h2>
+      <div id="recursos"></div>
+    </section>
+  </div>
+  <div class="col">
+    <section class="painel">
+      <h2>Perícias <small>Total: <b id="totalPer">0</b></small></h2>
+      <div id="pericias"></div>
+    </section>
+    <section class="painel">
+      <h2>Skills ativas</h2>
+      <form id="skillForm">
+        <div class="dupla">
+          <input name="nome" placeholder="Nome da skill" aria-label="Nome da skill">
+          <input name="custo" type="number" min="0" placeholder="Custo de mana (opcional)" aria-label="Custo de mana" style="width:100%">
+        </div>
+        <textarea name="descricao" placeholder="Descrição" aria-label="Descrição"></textarea>
+        <div class="acoes">
+          <button type="submit" id="skillSalvar">Adicionar skill</button>
+          <button type="button" id="skillCancelar" hidden>Cancelar edição</button>
+        </div>
+      </form>
+      <div class="cards" id="skills"></div>
+    </section>
+  </div>
+</main>
+<div id="aviso" role="status"></div>
+<dialog id="rolagem">
+  <h2 id="rolTitulo"></h2>
+  <div class="dado" id="rolDado">0</div>
+  <p class="formula" id="rolFormula"></p>
+  <p class="resultado" id="rolTotal"></p>
+  <div class="acoes" style="justify-content:center">
+    <button type="button" id="rolDeNovo">Rolar de novo</button>
+    <button type="button" id="rolFechar">Fechar</button>
+  </div>
+</dialog>
+<script src="script.js"></script>
+</body>
+</html>
