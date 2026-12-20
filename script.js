@@ -202,6 +202,108 @@ function montar() {
       <div class="per"><button type="button" data-roll="${p.id}" title="Testar ${p.nome}">${p.nome}</button>
       <span class="at" data-at="${p.id}"></span>
       <input type="number" min="0" max="${CONFIG.periciaMax}" data-per="${p.id}" aria-label="${p.nome}"></div>`).join('')}</div>`).join('');
+  $('#categoriaRadar').innerHTML = '<option value="todas">Todas as perícias</option>' +
+    CONFIG.categorias.map(c => `<option value="${c.nome}">${c.nome}</option>`).join('');
+}
+
+function desenharRadar(container, itens, maximo, titulo, compacto = false) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const centro = { x: 300, y: 270 }, raio = 185;
+  const criar = (nome, atributos = {}) => {
+    const node = document.createElementNS(ns, nome);
+    Object.entries(atributos).forEach(([chave, valor]) => node.setAttribute(chave, valor));
+    return node;
+  };
+  const pontos = (escala) => itens.map((item, i) => {
+    const angulo = -Math.PI / 2 + i * (2 * Math.PI / itens.length);
+    const valor = item.valor / maximo * raio * escala;
+    return { x: centro.x + Math.cos(angulo) * valor, y: centro.y + Math.sin(angulo) * valor, angulo };
+  });
+
+  svg.setAttribute('viewBox', '0 0 600 540');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-labelledby', `${container.id}-titulo ${container.id}-descricao`);
+  svg.append(
+    criar('title', { id: `${container.id}-titulo` }),
+    criar('desc', { id: `${container.id}-descricao` }),
+  );
+  svg.children[0].textContent = titulo;
+  svg.children[1].textContent = `Gráfico radar com escala de 0 a ${maximo}.`;
+
+  for (let nivel = 1; nivel <= 5; nivel++) {
+    const vertices = pontos(nivel / 5).map(p => `${p.x},${p.y}`).join(' ');
+    svg.append(criar('polygon', { points: vertices, class: 'radar-grade' }));
+  }
+
+  const vertices = pontos(1);
+  vertices.forEach((p, i) => {
+    svg.append(criar('line', {
+      x1: centro.x, y1: centro.y, x2: p.x, y2: p.y, class: 'radar-eixo',
+    }));
+    const angulo = p.angulo;
+    const rotulo = criar('text', {
+      x: centro.x + Math.cos(angulo) * (raio + 30),
+      y: centro.y + Math.sin(angulo) * (raio + 30) + 4,
+      'text-anchor': Math.cos(angulo) > .25 ? 'start' : Math.cos(angulo) < -.25 ? 'end' : 'middle',
+      class: 'radar-rotulo',
+    });
+    rotulo.textContent = compacto ? String(i + 1) : itens[i].nome;
+    svg.append(rotulo);
+  });
+
+  const valores = pontos(1).map((p, i) => {
+    const proporcao = itens[i].valor / maximo;
+    return {
+      x: centro.x + Math.cos(p.angulo) * raio * proporcao,
+      y: centro.y + Math.sin(p.angulo) * raio * proporcao,
+    };
+  });
+  svg.append(criar('polygon', {
+    points: valores.map(p => `${p.x},${p.y}`).join(' '),
+    class: 'radar-forma',
+  }));
+  valores.forEach((p, i) => {
+    const ponto = criar('circle', { cx: p.x, cy: p.y, r: 4, class: 'radar-ponto' });
+    ponto.append(criar('title'));
+    ponto.firstChild.textContent = `${itens[i].nome}: ${itens[i].valor} de ${maximo}`;
+    svg.append(ponto);
+  });
+
+  if (compacto) {
+    const legenda = document.createElement('ol');
+    legenda.className = 'radar-legenda';
+    legenda.setAttribute('aria-label', 'Legenda dos eixos do gráfico');
+    itens.forEach((item, i) => {
+      const entrada = document.createElement('li');
+      entrada.textContent = `${item.nome} · ${item.categoria}`;
+      legenda.append(entrada);
+    });
+    container.replaceChildren(svg, legenda);
+  } else {
+    container.replaceChildren(svg);
+  }
+}
+
+function atualizarGraficos() {
+  desenharRadar($('#graficoAtributos'), CONFIG.atributos.map(a => ({
+    nome: a.nome, valor: S.atributos[a.id],
+  })), CONFIG.attrMax, 'Radar de atributos');
+
+  const selecionada = $('#categoriaRadar').value;
+  const categorias = selecionada === 'todas'
+    ? CONFIG.categorias
+    : [CONFIG.categorias.find(c => c.nome === selecionada) || CONFIG.categorias[0]];
+  const pericias = categorias.flatMap(c => c.pericias.map(p => ({
+    nome: p.nome, categoria: c.nome, valor: S.pericias[p.id],
+  })));
+  desenharRadar(
+    $('#graficoPericias'),
+    pericias,
+    CONFIG.periciaMax,
+    selecionada === 'todas' ? 'Radar de todas as perícias' : `Radar de perícias — ${categorias[0].nome}`,
+    selecionada === 'todas',
+  );
 }
 
 function atualizar(forcar = false) {
@@ -221,6 +323,7 @@ function atualizar(forcar = false) {
     setVal($('[data-cur]', box), cur, forcar);
     $('.barra i', box).style.width = (max ? (cur / max) * 100 : 0) + '%';
   });
+  atualizarGraficos();
 }
 
 function renderSkills() {
@@ -322,6 +425,26 @@ $('#skillForm').addEventListener('submit', e => {
 $('#skillCancelar').onclick = fecharEdicao;
 $('#rolDeNovo').onclick = () => ultimaPericia && rolar(ultimaPericia);
 $('#rolFechar').onclick = () => $('#rolagem').close();
+function selecionarAba(ativa) {
+  const ficha = ativa === 'ficha';
+  $('#fichaView').hidden = !ficha;
+  $('#radarView').hidden = ficha;
+  $('#abaFicha').setAttribute('aria-selected', String(ficha));
+  $('#abaRadar').setAttribute('aria-selected', String(!ficha));
+  $('#abaFicha').tabIndex = ficha ? 0 : -1;
+  $('#abaRadar').tabIndex = ficha ? -1 : 0;
+  if (!ficha) atualizarGraficos();
+}
+$('#abaFicha').addEventListener('click', () => selecionarAba('ficha'));
+$('#abaRadar').addEventListener('click', () => selecionarAba('radar'));
+document.querySelector('[role=tablist]').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  const proxima = e.target.id === 'abaFicha' ? 'radar' : 'ficha';
+  selecionarAba(proxima);
+  $(`#aba${proxima === 'ficha' ? 'Ficha' : 'Radar'}`).focus();
+});
+$('#categoriaRadar').addEventListener('change', atualizarGraficos);
 $('#paleta').addEventListener('change', e => aplicarTema(e.target.value));
 $('#alternarTema').addEventListener('click', () => {
   const atual = $('#paleta').value;

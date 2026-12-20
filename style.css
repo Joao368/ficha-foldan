@@ -19,6 +19,21 @@ button:hover{border-color:var(--latao)}
 .seletor-tema select{color:var(--osso);min-width:145px}
 main{display:grid;gap:20px;padding:20px 24px;max-width:1280px;margin:auto;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){main{grid-template-columns:minmax(300px,380px) minmax(0,1fr);align-items:start}}
+.abas{display:flex;gap:8px;padding:12px 24px 0;max-width:1280px;margin:auto}
+.abas button[aria-selected="true"]{background:var(--latao);border-color:var(--latao);color:var(--texto-dado)}
+#radarView{max-width:1280px;margin:auto;padding:20px 24px}
+.radar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.seletor-categoria{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--suave);font-size:.9rem}
+.seletor-categoria select{min-width:0}
+.grafico{width:100%;overflow:hidden}
+.grafico svg{display:block;width:100%;height:auto}
+.radar-grade{fill:none;stroke:var(--linha);stroke-width:1}
+.radar-eixo{stroke:var(--linha);stroke-width:1}
+.radar-forma{fill:var(--latao);fill-opacity:.28;stroke:var(--latao);stroke-width:2}
+.radar-ponto{fill:var(--latao);stroke:var(--painel);stroke-width:2}
+.radar-rotulo{fill:var(--osso);font:13px var(--serif)}
+.radar-valor{fill:var(--suave);font:11px var(--serif)}
+.radar-legenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 16px;margin:0;padding:0;list-style-position:inside;color:var(--suave);font-size:.9rem}
 .col{display:grid;gap:20px;min-width:0}
 .painel{background:var(--painel);border:1px solid var(--linha);border-top:3px solid var(--latao);border-radius:3px;padding:16px 18px}
 h2{margin:0 0 12px;font-size:1.15rem;display:flex;justify-content:space-between;align-items:baseline;color:var(--latao)}
@@ -73,6 +88,10 @@ dialog.pronto .dado{animation:pop .3s}
   .seletor-tema{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
   .seletor-tema select{min-width:0;width:100%;min-height:44px;padding:6px 8px}
   .chk{grid-column:1/-1;min-height:36px}
+  .abas{padding:10px 12px 0}
+  .abas button{flex:1}
+  #radarView{padding:12px}
+  .radar-grid{grid-template-columns:minmax(0,1fr);gap:14px}
   main{padding:12px;gap:14px}
   .col{gap:14px}
   .painel{padding:14px 12px}

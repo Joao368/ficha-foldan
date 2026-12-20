@@ -31,6 +31,11 @@
     <input type="file" id="arquivo" accept=".csv,text/csv" hidden>
   </div>
 </header>
+<nav class="abas" role="tablist" aria-label="Seções da ficha">
+  <button type="button" id="abaFicha" role="tab" aria-selected="true" aria-controls="fichaView">Ficha</button>
+  <button type="button" id="abaRadar" role="tab" aria-selected="false" aria-controls="radarView" tabindex="-1">Gráficos radar</button>
+</nav>
+<div id="fichaView" role="tabpanel" aria-labelledby="abaFicha">
 <main>
   <div class="col">
     <section class="painel">
@@ -76,6 +81,22 @@
     </section>
   </div>
 </main>
+</div>
+<section id="radarView" role="tabpanel" aria-labelledby="abaRadar" hidden>
+  <div class="radar-grid">
+    <section class="painel">
+      <h2>Atributos</h2>
+      <div class="grafico" id="graficoAtributos"></div>
+    </section>
+    <section class="painel">
+      <h2>Perícias</h2>
+      <label class="seletor-categoria" for="categoriaRadar">Categoria
+        <select id="categoriaRadar"></select>
+      </label>
+      <div class="grafico" id="graficoPericias"></div>
+    </section>
+  </div>
+</section>
 <div id="aviso" role="status"></div>
 <dialog id="rolagem">
   <h2 id="rolTitulo"></h2>
